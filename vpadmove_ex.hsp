@@ -1,0 +1,202 @@
+#include "hsp3dish.as"
+;#include "hgimg4.as"		;HGIMG4での確認用
+#if 1
+#include "mod_vpad_ex.as"
+#define _vpad_ex			;mod_vpas.as切り替え用
+#else
+#include "mod_vpad.as"
+#endif
+
+;#jspack "hsptv_img.png"	;hsptv素材
+;#jspack "vpad_ex.png"
+
+;hsp3dish.iniの設定
+vscrx=800:vscry=400
+screen 0,vscrx,vscry
+
+celload "hsptv_img.png"		; 元画像ファイル(hsptv素材)
+face=stat					; 元画像のIDを保存
+celdiv face,32,32,16,16
+
+#ifdef _vpad_ex
+hspvpad_init face+1,-1		; バーチャルパッドのアイコン画像のみ初期化
+#endif
+
+objmode 2
+
+;プラットフォーム/DISH/HGIMG4判定
+;Windows/WebDishのみ対応
+;Dish.jsのフォントサイズはブラウザ依存
+#ifdef _hsp3dish
+getreq pf,SYSREQ_PLATFORM
+if pf=3{
+	pfstr="JS_DISH"		;Dish.js使用
+	vpadfont=16
+	mesfont=11
+	foname=""
+}else{
+#ifdef _hgimg4
+	pfstr="WIN_HGIMG4"	;Dish/HGIMG4使用
+#else
+	pfstr="WIN_DISH"	;Dish使用
+#endif
+	vpadfont=16
+	mesfont=14
+	foname=""
+}
+#else
+	pfstr="WIN_通常"	;通常版使用
+	vpadfont=16
+	mesfont=14
+	foname=msgothic
+#endif
+
+#ifdef _vpad_ex
+inp=16
+#else
+inp=0
+#endif
+pos vscrx/6+64,vscry/30
+input inp
+
+*jmp_reset
+	;
+	;	バーチャルパッドで画像を動かす
+	;
+#ifdef _vpad_ex
+	if inp>0{
+		p7=(32+128+256+512)|inp
+		hspvpad_init -1,,,,,,p7,75	;レイアウトのみ設定
+	}else{
+		hspvpad_init -1,,,,,,,75
+	}
+#else
+	hspvpad_init face+1					; バーチャルパッドの初期化
+#endif
+
+	cx=vscrx/2:cy=vscry/2
+	mx(0)=cx+100				; X座標
+	my(0)=cy					; Y座標
+	mx(1)=cx-100				; X座標
+	my(1)=cy					; Y座標
+	msp=4						; スピード
+	offkey=0
+	ksp=0:kz=0:kx=0:kc=0
+*main
+	p2=256+15+$3c000			; 左クリック＋方向＋A/W/D/S
+	stick key,p2				; キー入力
+	hspvpad_key key,p2					; バーチャルパッドのキーを読み取る
+	if key!trg0:trg=trg0:trg0=key
+
+	if key=0&offkey=0:offkey=1
+	if offkey{
+		if key&16 : ksp++	;レ
+		if key&2048 : kz++	;○
+		if key&4096 : kx++	;△
+		if key&8192 : kc++	;×
+		if key&128 : goto *jmp_reset
+		if key&32 : goto *disp_info
+		repeat 2
+		if cnt=0{
+			if key&1 : mx(0)=mx(0)-msp
+			if key&4 : mx(0)=mx(0)+msp
+			if key&2 : my(0)=my(0)-msp
+			if key&8 : my(0)=my(0)+msp
+		}else{
+			if key&16384 : mx(1)=mx(1)-msp
+			if key&65536 : mx(1)=mx(1)+msp
+			if key&32768 : my(1)=my(1)-msp
+			if key&131072 : my(1)=my(1)+msp
+		}
+		mx(cnt)=limit(mx(cnt),0,ginfo_sx)	;画面内のみ
+		my(cnt)=limit(my(cnt),0,ginfo_sy)	;画面内のみ
+		loop
+	}
+
+	redraw 0					; 描画始め
+
+	color 24,24,64
+	boxf						; 背景を消す
+
+	gmode 2						; 透明色ありの指定
+	color 255
+	line mx(0),my(0),mx(1),my(1)
+	repeat 2
+		pos mx(cnt),my(cnt)		; 表示位置の設定
+		celput face,47-cnt,2,2	; 画像コピー
+	loop
+
+	font foname,vpadfont
+
+	hspvpad_put key				; バーチャルパッドを表示する
+
+	color 255,255,255:pos 0,0:mes pfstr
+	pos vscrx/6,vscry/30
+#ifdef _vpad_ex
+	mes "LAYOUT:　　　　　　(mod_vpad_ex.asテスト)\n"
+#else
+	mes "LAYOUT:　　　　　　(mod_vpad.as互換テスト)\n"
+#endif
+	mes strf("KEYCODE:0x%08X TRIGGER:0x%08X",key,trg)
+	mes strf("BUTTON :△:%d ○:%d ×:%d レ:%d",kx,kz,kc,ksp)
+	
+	redraw 1					; 描画終わり
+	await 20
+
+	goto *main
+
+*disp_info
+#ifdef _vpad_ex
+	p7=32+128+512+22
+	hspvpad_init -1,,,,,,p7,75
+#endif
+	offkey=0
+*disp_info_loop
+	stick key,256+15
+	hspvpad_key key					; バーチャルパッドのキーを読み取る
+	
+	if key=0&offkey=0:offkey=1
+	if offkey{
+		if key&32 : goto *jmp_reset
+		if key&128 : goto *jmp_reset
+		if key&2048 : goto *jmp_reset
+	}
+	
+	redraw 0
+	color 24,24,64:boxf
+	x0=vscrx/10:y0=vscry/24
+	x1=vscrx-vscrx/10:y1=vscry-vscry/24
+	color 240,240,240:boxf x0,y0,x1,y1
+	sbuf={"
+レイアウト番号：　　　　　　 について(hspvpad_initの拡張機能)
+0/16=4方向＋4ボタン(既定値、十字配置) ／ 1=4方向＋1ボタン(右中央)
+2=4方向＋2ボタン(並列配置) ／ 3=4方向＋3ボタン(並列配置)
+4=LR方向＋4ボタン(十字配置) ／ 5=LR方向＋1ボタン(右中央)
+6=LR方向＋2ボタン(並列配置) ／ 7=LR方向＋3ボタン(並列配置)
+8=UD方向＋4ボタン(十字配置) ／ 9=UD方向＋1ボタン(右中央)
+10=UD方向＋2ボタン(並列配置) ／ 11=UD方向＋3ボタン(並列配置)
+12=4ボタン並列均等(方向なし、汎用、横幅を等分)
+13=1ボタン中央(方向なし、汎用) ／ 14=2ボタン均等(方向なし、汎用、横幅を等分)
+15=3ボタン並列均等(方向なし、汎用、横幅を等分)
+17=4方向中央 ／ 18=LR方向中央（ページ戻り送り）
+19=UD方向中央（ページ進み戻り） ／ 20=4方向ダブルパッド(左=A,W,D,S/右=カーソル)
+21=UD方向（左）＋LR方向（右） ／ 22-31=操作系表示なし
+* 32(bit5)=戻るボタン（左上端）
+- 64(bit6)=リストボタン（右上端）
+* 128(bit7)=情報ボタン（右上端、リストがあればその下）
+* 256(bit8)=サムエリア等倍(斜め同時押し対応)
+* 512(bit9)=タッチ表示(サークルとキーの表示)
+- 1024(bit10)=左右反転(既存機能、中央12～18は無効)
+- 2048(bit11)=左右どちらかのみ(既存機能)
+- 4096(bit12)=操作とUIの上下反転(既存機能)
+"}
+	font foname,mesfont
+	color:pos x0+16,y0+8:mes sbuf
+
+	font "",vpadfont
+	color 255,255,255:pos 0,0:mes pfstr
+	hspvpad_put key			; バーチャルパッドを表示する
+
+	redraw 1
+	await 20
+	goto *disp_info_loop
