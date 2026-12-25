@@ -11,6 +11,7 @@
 
 ;拡張版の画像がない場合、以下をコメント
 #define global _use_expcel		;拡張セル使用
+;#define global _use_cel32		;32x32pxセル使用
 
 ;ボタンID予約
 #define global VPAD_ID_UP		0	;↑
@@ -45,18 +46,24 @@
 #define global VPAD_ICO_PLAY	11		;拡張セル
 #define global VPAD_ICO_PAUSE	12		;拡張セル
 #define global VPAD_ICO_STOP	13		;拡張セル
-#define global VPAD_ICO_SQUARE	14		;拡張セル(兼用)
-#define global VPAD_ICO_LIST	15		;拡張セル
-#define global VPAD_ICO_INFO	16		;拡張セル
+#define global VPAD_ICO_SQUARE	13		;拡張セル(兼用)
+#define global VPAD_ICO_LIST	14		;拡張セル
+#define global VPAD_ICO_INFO	15		;拡張セル
+#define global VPAD_ICO_BLANK	16		;拡張セル
 #endif
 
 #module "_vpad"
 
 #define MAX_STKBIT	18
-#define SIZ_BUTTON	64
 #define MAX_SLOT	16
 #ifdef _use_expcel
+#ifndef _use_cel32
 #define FN_CELIMG "vpad_ex.png"
+#define SIZ_BUTTON	64
+#else
+#define FN_CELIMG "vpad32_ex.png"
+#define SIZ_BUTTON	32
+#endif
 #define MAX_BUTTON	16
 #else
 #define FN_CELIMG "vpad.png"

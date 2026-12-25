@@ -9,6 +9,7 @@ HSP3.7以降向け付属バーチャルパッド拡張モジュール
 - [主な機能](#主な機能)
   - [1. mod\_vpad.asとの互換性](#1-mod_vpadasとの互換性)
     - [vpad.pngを利用したい：](#vpadpngを利用したい)
+    - [ボタン縮小でも見やすくしたい：](#ボタン縮小でも見やすくしたい)
   - [2. マルチタッチ対応(Dishのみ)](#2-マルチタッチ対応dishのみ)
   - [3. 画面切り替え表示対応](#3-画面切り替え表示対応)
     - [使用方法：](#使用方法)
@@ -59,7 +60,7 @@ HSP3の付属mod_vpad.asはキー入力タイプのゲームにも簡単にタ�
 
 本モジュールは、現在のmod_vpad.as利用を維持しつつ機能の拡張とDish/HGIMG4を利用した場合にはマルチタッチ対応を行います。  
 
-![Image](https://github.com/user-attachments/assets/a2d4a559-5581-4056-b449-ea2ff0176ae3)
+![Image](https://github.com/user-attachments/assets/9420dd14-7a33-442e-bb25-69d1246a2209)
 
 # 主な機能
 
@@ -78,7 +79,18 @@ WebDishサービスのようなファイル制限により、hsptvフォルダ�
 拡張された８つのボタンアイコン（＋、－、再生、一時停止、停止（□）、リスト、情報、空き）を利用しなくなります。  
 
 ```language
-13行目：;#define global _use_expcel
+13行目：;#define global _use_expcel		;拡張セル使用
+```
+
+### ボタン縮小でも見やすくしたい：
+
+ボタンアイコン画像が64x64pxのため、画面サイズによりボタン縮小利用した場合(**hspvpad_init**命令p8=50以下など)にアイコンが見づらくなります。  
+暫定的に32x32pxのボタンアイコン画像**vpad32_ex.png**を準備しましたので mod_vpad_ex.asの14行目のコメントアウトを外して下さい。  
+この対応にてアイコンが見やすくなります。ボタンが半分のサイズになるのでスクリプトのボタン拡縮率を調整して下さい。  
+※通常の利用では**vpad32_ex.pngをロードしないので不要**となります（縮小率でのアイコン画像の自動入れ替え機能は予定していません）  
+
+```language
+14行目：#define global _use_cel32		;32x32pxセル使用
 ```
 
 ## 2. マルチタッチ対応(Dishのみ)
@@ -129,7 +141,7 @@ p2を設定すれば従来のパッド配置もそのまま利用できます。
 >拡張表示（p2=0固定、p7を設定）：  
 >hspvpad_init -1,0,,,,,p7
 
-![Image](https://github.com/user-attachments/assets/3aaf5732-ecc8-4ffc-82f9-cf93da4b3478)
+![Image](https://github.com/user-attachments/assets/b66b7987-7be9-4656-8393-9cf77e5120b8)
 
 ### p7の詳細：  
 
@@ -260,15 +272,16 @@ ID:予約されたボタン：（stick値）
 6 :VPAD_ICO_RIGHT
 7 :VPAD_ICO_DOWN
 8 :VPAD_ICO_LEFT      ←
-8 :VPAD_ICO_BACK      ←と兼用
+(8):VPAD_ICO_BACK     ←と兼用
 9 :VPAD_ICO_PLUS
 10:VPAD_ICO_MINUS
 11:VPAD_ICO_PLAY
 12:VPAD_ICO_PAUSE
 13:VPAD_ICO_STOP      □と兼用
-13:VPAD_ICO_SQUARE    □
+(13):VPAD_ICO_SQUARE  □
 14:VPAD_ICO_LIST
 15:VPAD_ICO_INFO
+16:VPAD_ICO_BLANK
 ```
 
 ## 6. 機能ボタンへの対応

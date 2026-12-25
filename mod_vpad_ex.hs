@@ -308,6 +308,7 @@ p3で表示するボタンアイコンの変更を行うことが出来ます。
   (13) : VPAD_ICO_SQUARE     □
    14  : VPAD_ICO_LIST       三
    15  : VPAD_ICO_INFO       ｉ
+   16  : VPAD_ICO_BLANK      空白
 ^p
 
 %href
